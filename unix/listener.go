@@ -31,12 +31,14 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 )
 
 type watchedListener struct {
 	listener *net.UnixListener
 	closed   chan struct{}
+	closeMu  sync.Mutex
 }
 
 func newWatchedListener(listener *net.UnixListener) *watchedListener {
@@ -51,8 +53,16 @@ func (wl *watchedListener) Accept() (net.Conn, error) {
 }
 
 func (wl *watchedListener) Close() error {
-	close(wl.closed)
-	return wl.listener.Close()
+	wl.closeMu.Lock()
+	defer wl.closeMu.Unlock()
+
+	select {
+	case <-wl.closed:
+		return net.ErrClosed
+	default:
+		close(wl.closed)
+		return wl.listener.Close()
+	}
 }
 
 func (wl *watchedListener) Addr() net.Addr {
