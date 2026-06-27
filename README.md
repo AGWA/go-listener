@@ -99,7 +99,7 @@ proxy:LISTENER
 
 (where `LISTENER` is one of the syntaxes specified here)
 
-`go-listener` will transparently read the PROXY protocol header and make the true client IP address available via the `net.Conn`'s `LocalAddr` method.
+`go-listener` will transparently read the PROXY protocol header and make the true client IP address available via the `net.Conn`'s `RemoteAddr` method.
 
 ### TLS
 
