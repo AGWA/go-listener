@@ -36,7 +36,7 @@ import (
 func openType(listenerType string, params map[string]interface{}, argument string) (net.Listener, error) {
 	openListener := getOpenListenerFunc(listenerType)
 	if openListener == nil {
-		return nil, fmt.Errorf("Unknown listener type: " + listenerType)
+		return nil, fmt.Errorf("unknown listener type %q", listenerType)
 	}
 	return openListener(params, argument)
 }
